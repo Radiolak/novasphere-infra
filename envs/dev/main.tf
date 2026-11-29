@@ -4,9 +4,8 @@ data "aws_ami" "debian" {
   owners = ["136693071363"]
 
   filter {
-    name = "name"
-    # A figer sur le nom exact apres le premier deploiement reussi (sinon le plan change seul).
-    values = ["debian-12-amd64-*"]
+    name   = "name"
+    values = ["debian-12-amd64-20261117-2665"]
   }
 
   filter {
