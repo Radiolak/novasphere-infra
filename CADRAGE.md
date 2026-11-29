@@ -10,6 +10,7 @@
 | Reda Khoulfi | Extension (tests du module) et figeage de l'image des instances | rda952 |
 
 Learner Lab de l'équipe (référent AWS) : Boran Yildiz, bucket de state `novasphere-tfstate-bor`.
+Suppléant AWS : Alexis Francesco.
 
 Dépôts publics : projet `Radiolak/novasphere-infra`, module `Radiolak/terraform-aws-web-stack`.
 Collaborateurs : les membres de l'équipe, personne d'autre (ils accèdent aux secrets de la CI).

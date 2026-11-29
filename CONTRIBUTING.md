@@ -1,7 +1,7 @@
 # Règles d'équipe
 
 1. Une branche par changement : `feat/...` ou `fix/...`. Jamais de commit direct sur `main` (la protection le refuse).
-2. Une pull request relue et approuvée par l'autre membre avant le merge : Alexis (lots 2 et 4) relit Boran (lots 1 et 3), et inversement.
+2. Une pull request relue et approuvée par un autre membre de l'équipe avant le merge. Personne n'approuve sa propre pull request.
 3. Le relecteur lit le plan posté en commentaire, ligne par ligne (`~`, `+`, `-`), puis le résumé, avant d'approuver.
 4. Chacun commite depuis son poste, sous son nom (`git config user.name` et `user.email`).
 5. Avant chaque commit : `terraform fmt -recursive`. La CI refuse un fichier mal formaté.
