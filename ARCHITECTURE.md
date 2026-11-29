@@ -39,7 +39,7 @@ et l'écrit dans `/etc/novasphere/app.conf` (mode 0640). La page affiche seuleme
 | 3 | Module d'équipe dans son propre dépôt, appelé par tag | Chemin local `../../modules` | Version figée et partagée par dev et prod ; une évolution = un nouveau tag |
 | 4 | Sous-réseaux publics, pas de NAT Gateway | Sous-réseaux privés + NAT | NAT facturée à l'heure ; le SG des instances n'accepte que l'ALB |
 | 5 | Règles de SG en blocs `ingress` | Ressources de règle séparées | Une règle ajoutée à la main apparaît dans le plan : la dérive est détectée |
-| 6 | `version = latest_version` + `instance_refresh` sur l'ASG | `"$Latest"` | Sinon une nouvelle version du Launch Template ne remplace aucune instance |
+| 6 | Nouveau groupe de serveurs à chaque version du Launch Template (`create_before_destroy` + `replace_triggered_by`) | `instance_refresh` | Le Learner Lab interdit `StartInstanceRefresh` ; le nouveau groupe est créé et sain avant la suppression de l'ancien |
 | 7 | Debian 12 + script de démarrage court | Image Packer, Ansible | Script déjà éprouvé en séance ; pas d'accès SSH pour Ansible |
 | 8 | Secret en `value_wo` (écriture seule), variable `ephemeral` | Argument `value` classique | La valeur n'entre ni dans le plan ni dans le state |
 | 9 | Un secret `DB_PASSWORD` par environnement GitHub (dev, prod) | Un secret de dépôt unique | La prod ne lit jamais le secret de dev ; le secret de prod n'est lisible que par un job approuvé |
