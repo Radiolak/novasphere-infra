@@ -22,7 +22,26 @@ AWS accepte seulement le dépôt `Radiolak/novasphere-infra`.
 Un autre dépôt ne peut pas prendre le rôle.
 
 ## Résultats du scan et traitement de chacun
-À compléter.
+checkov 3.4.11, le 30/11/2026 : `checkov -d <dépôt> --framework terraform --compact --quiet --skip-download`.
+
+| Dépôt | Premier scan | Après traitement |
+|---|---|---|
+| `terraform-aws-web-stack` | 19 réussis, 13 échecs | 22 réussis, 0 échec, 10 exceptions motivées (`v1.2.0`) |
+| `novasphere-infra` | 10 réussis, 6 échecs | Code inchangé, les 6 échecs sont documentés ci-dessous |
+
+| Contrôle | Nb | Traitement | Raison |
+|---|---|---|---|
+| `CKV_AWS_23` | 2 | Corrigé | Descriptions des Security Groups et des règles de sortie |
+| `CKV_AWS_131` | 1 | Corrigé | `drop_invalid_header_fields = true` sur l'ALB |
+| `CKV_AWS_2`, `CKV_AWS_103`, `CKV_AWS_378`, `CKV2_AWS_20` | 4 | Documenté | HTTPS demande un certificat, le lab ne fournit pas de domaine |
+| `CKV_AWS_260` | 1 | Documenté | Site public, seul l'ALB est ouvert sur le port 80 |
+| `CKV_AWS_382` | 2 | Documenté | Instances : paquets et API AWS au démarrage. ALB : restriction possible mais non faite |
+| `CKV_AWS_150` | 1 | Documenté | La protection bloquerait `terraform destroy` |
+| `CKV_AWS_91`, `CKV2_AWS_28` | 2 | Documenté | Logs d'accès et WAF hors périmètre |
+| `CKV_TF_1` | 4 | Documenté | Module de l'équipe désigné par un tag, comme le demande le cahier. Module VPC en `~> 6.0`, qui accepte les mises à jour 6.x |
+| `CKV_AWS_337` | 2 | Documenté | Paramètre chiffré avec la clé gérée par AWS, pas de clé KMS propre |
+
+Limite : les modules publics n'ont pas été téléchargés, donc pas scannés.
 
 ## Journaux publics de CI
 Le dépôt est public, ses journaux aussi. GitHub masque les secrets. Le plan n'affiche pas une valeur en écriture seule.
