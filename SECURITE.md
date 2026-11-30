@@ -48,7 +48,14 @@ Le dépôt est public, ses journaux aussi. GitHub masque les secrets. Le plan n'
 L'identifiant du compte peut apparaître.
 
 ## Dérives traitées
-À compléter.
+Le contrôle se lance à la main : Actions > Terraform Apply > Run workflow > `drift`. Il exécute `terraform plan -detailed-exitcode` sur dev et prod, et le job est rouge si le plan n'est pas vide.
+
+| Date | Dérive | Détection | Traitement |
+|---|---|---|---|
+| 30/11/2026 | Règle ajoutée à la main sur `novasphere-dev-web` : TCP 8080 depuis `10.0.0.0/16` | Run 46401895917 : `drift (dev)` rouge, « Derive detectee sur dev » | Le code fait foi : l'apply suivant (run 46423469904, PR #16) a supprimé la règle |
+| 29/11/2026 | Une instance de prod terminée à la main (voir l'incident ci-dessous) | Aucune dérive Terraform : les instances appartiennent à l'ASG, qui en a lancé une nouvelle | Redéploiement complet le 30/11 |
+
+Contrôle après traitement : run 46424930022, `drift (dev)` et `drift (prod)` verts (plan vide).
 
 ## Preuves (30/11/2026, dev et prod)
 | Contrôle | Résultat constaté |
@@ -67,4 +74,8 @@ Le 29/11/2026, les deux instances de prod servaient `Secret charge : non`. Le jo
 
 Correction : `StartInstanceRefresh` étant refusé, une instance a été terminée et sa remplaçante a lu le secret. Le module `v1.1.0`, sans `instance_refresh`, a ensuite été déployé.
 
-Limite : `bootstrap.sh` lit le secret une seule fois. En cas d'échec, l'instance reste saine pour l'ALB et sert `Secret charge : non`.
+Le 30/11/2026, après une relance du lab, les 4 instances servaient de nouveau `Secret charge : non`. Elles avaient été recréées par les ASG au redémarrage du lab, et leur lecture unique du paramètre avait été refusée.
+
+Correction : depuis le module `v1.3.0`, `bootstrap.sh` relit le paramètre toutes les 10 secondes pendant 5 minutes si la lecture échoue. Après le déploiement de la `v1.3.0`, les 4 instances servent `Secret charge : oui`.
+
+Limite : si la lecture échoue encore au bout de 5 minutes, l'instance sert `Secret charge : non`. Il faut alors redéployer après le démarrage complet du lab.
