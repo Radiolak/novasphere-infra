@@ -12,6 +12,7 @@
 
 Pour prod, le chemin est `/novasphere/prod/*`. Le lab impose `LabInstanceProfile` (rôle `LabRole`), plus large.
 Session Manager demande des droits en plus (`AmazonSSMManagedInstanceCore`).
+Attention : cette politique autorise aussi `ssm:GetParameter` sur tous les paramètres. Il faut alors un `Deny` explicite sur les chemins des autres environnements.
 
 ## Authentification de la CI et écart avec OIDC
 Dans le lab, la CI utilise des identifiants de session stockés en secrets, renouvelés à chaque Start Lab.
@@ -29,3 +30,22 @@ L'identifiant du compte peut apparaître.
 
 ## Dérives traitées
 À compléter.
+
+## Preuves (30/11/2026, dev et prod)
+| Contrôle | Résultat constaté |
+|---|---|
+| Pages des deux ALB (12 requêtes chacun) | 4 serveurs, tous `Secret charge : oui` |
+| Type du paramètre SSM | `SecureString` |
+| `terraform state pull`, recherche de la valeur | Paramètre présent, valeur absente |
+| `git log --all -S <valeur>` (`novasphere-infra`) | 0 commit |
+| Script de démarrage (Launch Templates décodés) | Lit le paramètre, ne contient pas la valeur |
+| Logs du dernier `Terraform Apply` réussi (825 lignes) | Valeur absente |
+| IMDSv2 | `required` sur les 4 instances |
+| `app.conf` (une instance de prod, `stat`) | `640 root:root`, 33 octets |
+
+## Incident et limite
+Le 29/11/2026, les deux instances de prod servaient `Secret charge : non`. Le journal de démarrage de l'une montre `AccessDeniedException` sur `ssm:GetParameter` (refus explicite d'une service control policy du lab). Plus tard, la même instance pouvait atteindre le paramètre. La cause du refus temporaire n'est pas déterminée.
+
+Correction : `StartInstanceRefresh` étant refusé, une instance a été terminée et sa remplaçante a lu le secret. Le module `v1.1.0`, sans `instance_refresh`, a ensuite été déployé.
+
+Limite : `bootstrap.sh` lit le secret une seule fois. En cas d'échec, l'instance reste saine pour l'ALB et sert `Secret charge : non`.
