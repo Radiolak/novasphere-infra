@@ -15,7 +15,7 @@ data "aws_ami" "debian" {
 }
 
 module "web" {
-  source = "git::https://github.com/Radiolak/terraform-aws-web-stack.git?ref=v1.3.0"
+  source = "git::https://github.com/Radiolak/terraform-aws-web-stack.git?ref=v1.4.0"
 
   project               = "novasphere"
   environment           = var.environment
